@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="title desc">
+  <title id="title">Brave Text Inserter side panel preview</title>
+  <desc id="desc">Illustrative browser window with a sample webpage on the left and a dark text editor side panel on the right.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#161a27"/>
+      <stop offset="1" stop-color="#242b40"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c6cf0"/>
+      <stop offset="1" stop-color="#5b8def"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#080b13" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="760" rx="28" fill="url(#bg)"/>
+  <rect x="34" y="28" width="1212" height="704" rx="18" fill="#f4f6fb" filter="url(#shadow)"/>
+  <!-- Browser chrome -->
+  <path d="M52 28h1176a18 18 0 0 1 18 18v56H34V46a18 18 0 0 1 18-18Z" fill="#e8ebf2"/>
+  <circle cx="60" cy="61" r="7" fill="#fb6e72"/><circle cx="84" cy="61" r="7" fill="#f5c15c"/><circle cx="108" cy="61" r="7" fill="#60c68a"/>
+  <rect x="156" y="43" width="760" height="36" rx="10" fill="#fff" stroke="#d8dce6"/>
+  <circle cx="177" cy="61" r="6" fill="#9aa3b7"/>
+  <text x="194" y="66" font-family="Inter,Segoe UI,sans-serif" font-size="14" fill="#6d7588">https://example.com/editor</text>
+  <rect x="1180" y="44" width="38" height="34" rx="9" fill="#dcdff0"/>
+  <path d="M1192 55h14v13h-14zM1195 52h14v13" fill="none" stroke="#6156c8" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Page area -->
+  <rect x="34" y="102" width="790" height="630" fill="#f8f9fc"/>
+  <rect x="76" y="140" width="706" height="72" rx="12" fill="#fff" stroke="#e4e7ef"/>
+  <circle cx="111" cy="176" r="17" fill="#e9e7ff"/>
+  <path d="M103 176h16M111 168v16" stroke="#655bd4" stroke-width="2" stroke-linecap="round"/>
+  <text x="144" y="171" font-family="Inter,Segoe UI,sans-serif" font-size="18" font-weight="700" fill="#22283a">My website</text>
+  <text x="144" y="191" font-family="Inter,Segoe UI,sans-serif" font-size="12" fill="#8b93a5">Example page · editable form</text>
+  <rect x="76" y="236" width="706" height="450" rx="14" fill="#fff" stroke="#e4e7ef"/>
+  <text x="108" y="282" font-family="Inter,Segoe UI,sans-serif" font-size="25" font-weight="700" fill="#252b3b">Write something</text>
+  <text x="108" y="312" font-family="Inter,Segoe UI,sans-serif" font-size="14" fill="#7b8496">Click inside the field, then insert a draft from the side panel.</text>
+  <rect x="108" y="342" width="642" height="252" rx="9" fill="#fbfcff" stroke="#8795c8" stroke-width="2"/>
+  <text x="132" y="378" font-family="Inter,Segoe UI,sans-serif" font-size="13" fill="#8a93a7">Focused text area</text>
+  <text x="132" y="418" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="16" fill="#343b50">&lt;main&gt;</text>
+  <text x="132" y="447" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="16" fill="#343b50">    &lt;h1&gt;Hello world&lt;/h1&gt;</text>
+  <text x="132" y="476" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="16" fill="#343b50">    &lt;p&gt;A draft inserted into the page.&lt;/p&gt;</text>
+  <text x="132" y="505" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="16" fill="#343b50">&lt;/main&gt;</text>
+  <rect x="108" y="618" width="130" height="38" rx="8" fill="#eeeefe"/>
+  <text x="173" y="642" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#6258c9">Example form</text>
+  <!-- Divider -->
+  <rect x="824" y="102" width="2" height="630" fill="#dfe3ec"/>
+  <!-- Side panel -->
+  <rect x="826" y="102" width="420" height="630" fill="#11131b"/>
+  <rect x="826" y="102" width="420" height="70" fill="#171a25"/>
+  <rect x="850" y="121" width="34" height="34" rx="10" fill="url(#accent)"/>
+  <path d="M859 130h16v16h-16zM862 134h10M862 138h10M862 142h7" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="897" y="137" font-family="Inter,Segoe UI,sans-serif" font-size="16" font-weight="700" fill="#f4f5fb">Text Inserter</text>
+  <text x="897" y="154" font-family="Inter,Segoe UI,sans-serif" font-size="11" fill="#8e94a8">BRAVE SIDE PANEL</text>
+  <rect x="1192" y="121" width="30" height="30" rx="8" fill="#242838"/>
+  <circle cx="1207" cy="136" r="6" fill="none" stroke="#aeb4c7" stroke-width="1.4"/><path d="M1207 126v3m0 14v3m-10-10h3m14 0h3" stroke="#aeb4c7" stroke-width="1.4"/>
+  <text x="850" y="211" font-family="Inter,Segoe UI,sans-serif" font-size="23" font-weight="700" fill="#f4f5fb">Your writing space</text>
+  <text x="850" y="235" font-family="Inter,Segoe UI,sans-serif" font-size="12" fill="#9da4b7">Prepare a draft beside your active webpage.</text>
+  <!-- Editor card -->
+  <rect x="850" y="258" width="372" height="274" rx="11" fill="#191d29" stroke="#33394c"/>
+  <rect x="850" y="258" width="372" height="42" rx="11" fill="#202536"/>
+  <circle cx="870" cy="279" r="4" fill="#8b7cf6"/>
+  <text x="883" y="283" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="600" fill="#dce0ee">untitled.html</text>
+  <circle cx="1188" cy="279" r="4" fill="#5bc58a"/>
+  <text x="1199" y="283" text-anchor="end" font-family="Inter,Segoe UI,sans-serif" font-size="10" fill="#a9b1c5">Saved</text>
+  <rect x="850" y="300" width="39" height="202" fill="#171b26"/>
+  <g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12" fill="#6e7890" text-anchor="end">
+    <text x="878" y="326">1</text><text x="878" y="350">2</text><text x="878" y="374">3</text><text x="878" y="398">4</text><text x="878" y="422">5</text><text x="878" y="446">6</text><text x="878" y="470">7</text>
+  </g>
+  <g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.5">
+    <text x="903" y="326" fill="#c9a6ff">&lt;main&gt;</text>
+    <text x="903" y="350" fill="#9fc6ff">    &lt;h1&gt;</text><text x="970" y="350" fill="#e7eaf3">Hello world</text><text x="1050" y="350" fill="#9fc6ff">&lt;/h1&gt;</text>
+    <text x="903" y="374" fill="#9fc6ff">    &lt;p&gt;</text><text x="930" y="374" fill="#e7eaf3">Write your draft here.</text>
+    <text x="903" y="398" fill="#9fc6ff">    &lt;/p&gt;</text>
+    <text x="903" y="422" fill="#c9a6ff">&lt;/main&gt;</text>
+    <rect x="902" y="439" width="2" height="17" fill="#8b7cf6" opacity=".9"/>
+  </g>
+  <text x="850" y="558" font-family="Inter,Segoe UI,sans-serif" font-size="10.5" fill="#9098ad">5 lines · 6 words · 76 characters</text>
+  <text x="1222" y="558" text-anchor="end" font-family="Inter,Segoe UI,sans-serif" font-size="10.5" fill="#9098ad">Ln 6, Col 1</text>
+  <!-- Actions -->
+  <rect x="850" y="580" width="240" height="42" rx="8" fill="url(#accent)"/>
+  <path d="M871 601h13m-5-5 5 5-5 5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="893" y="605" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#fff">Insert into page</text>
+  <rect x="1098" y="580" width="42" height="42" rx="8" fill="#292e40"/>
+  <rect x="1111" y="592" width="15" height="16" rx="2" fill="none" stroke="#d4d9e8" stroke-width="1.4"/><path d="M1117 592v-3h-12a2 2 0 0 0-2 2v12h3" fill="none" stroke="#d4d9e8" stroke-width="1.4"/>
+  <rect x="1148" y="580" width="42" height="42" rx="8" fill="#292e40"/>
+  <path d="M1160 592h18m-14 0 1 17h8l1-17m-8-3h6" fill="none" stroke="#d4d9e8" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="850" y="649" font-family="Inter,Segoe UI,sans-serif" font-size="11" fill="#a9b0c2">Insert pace</text>
+  <text x="1222" y="649" text-anchor="end" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#c9c1ff">50 WPM</text>
+  <rect x="850" y="661" width="372" height="5" rx="3" fill="#34394c"/>
+  <rect x="850" y="661" width="112" height="5" rx="3" fill="url(#accent)"/>
+  <text x="850" y="693" font-family="Inter,Segoe UI,sans-serif" font-size="10" fill="#7f879b">Illustrative UI preview · actual appearance may vary</text>
+</svg>

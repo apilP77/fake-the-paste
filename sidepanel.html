@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Brave Text Inserter</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101116;
+      --surface: #171922;
+      --surface-2: #202330;
+      --surface-3: #272b39;
+      --border: #303442;
+      --text: #f2f3fa;
+      --muted: #969bad;
+      --muted-2: #72788d;
+      --accent: #8172ff;
+      --accent-strong: #6c5ce7;
+      --accent-wash: rgba(129,114,255,.13);
+      --good: #68d6a2;
+      --bad: #ff8795;
+      --shadow: 0 12px 30px rgba(0,0,0,.22);
+      --editor: #11131b;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4f5fa;
+      --surface: #ffffff;
+      --surface-2: #f0f1f8;
+      --surface-3: #e7e9f2;
+      --border: #dfe1eb;
+      --text: #202231;
+      --muted: #656b7d;
+      --muted-2: #858a9b;
+      --accent: #6857de;
+      --accent-strong: #5544ca;
+      --accent-wash: rgba(104,87,222,.10);
+      --good: #168958;
+      --bad: #cf4255;
+      --shadow: 0 12px 30px rgba(32,34,49,.08);
+      --editor: #fbfbfe;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-width: 280px; min-height: 100%; margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font: 13px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, textarea, select { font: inherit; }
+    button { color: inherit; }
+    .app { min-height: 100vh; display: flex; flex-direction: column; padding: 16px 14px 14px; gap: 14px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto;
+      border: 1px solid rgba(255,255,255,.12); border-radius: 11px;
+      background: linear-gradient(145deg, #9387ff, #6554d6); color: white;
+      box-shadow: 0 5px 14px rgba(104,87,222,.28);
+    }
+    .brand-name { font-size: 14px; line-height: 1.2; font-weight: 760; letter-spacing: -.25px; }
+    .brand-caption { margin-top: 2px; color: var(--muted); font-size: 10px; letter-spacing: .45px; text-transform: uppercase; }
+    .icon-button {
+      width: 34px; height: 34px; display: grid; place-items: center; padding: 0;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .icon-button:hover { background: var(--surface-2); border-color: var(--muted-2); }
+    .icon-button:active, .button:active { transform: translateY(1px); }
+    .intro { display: flex; flex-direction: column; gap: 4px; }
+    .intro h1 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -.55px; font-weight: 760; }
+    .intro p { margin: 0; max-width: 38em; color: var(--muted); font-size: 11.5px; }
+    .editor-card {
+      min-height: 290px; flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden;
+      border: 1px solid var(--border); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow);
+    }
+    .editor-head { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 11px; border-bottom: 1px solid var(--border); }
+    .file-label { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .file-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+    .saved-state { display: flex; align-items: center; gap: 5px; color: var(--good); font-size: 10px; white-space: nowrap; }
+    .saved-state svg { opacity: .9; }
+    .editor-wrap { flex: 1; min-height: 240px; display: flex; overflow: hidden; background: var(--editor); }
+    .gutter {
+      width: 38px; flex: 0 0 38px; overflow: hidden; padding: 12px 7px 12px 0;
+      border-right: 1px solid var(--border); color: var(--muted-2); text-align: right;
+      font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; user-select: none;
+    }
+    #lineNumbers { display: block; }
+    #text {
+      display: block; min-width: 0; width: 100%; min-height: 240px; flex: 1; resize: none;
+      padding: 12px 13px; border: 0; outline: 0; background: transparent; color: var(--text);
+      font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      tab-size: 4; white-space: pre; overflow: auto; caret-color: var(--accent);
+    }
+    #text::placeholder { color: var(--muted-2); opacity: .9; }
+    .editor-card:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash), var(--shadow); }
+    .editor-foot { min-height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; }
+    .editor-foot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .editor-foot .right-meta { color: var(--muted-2); text-align: right; }
+    .actions { display: flex; flex-direction: column; gap: 8px; }
+    .button-row { display: grid; grid-template-columns: 1fr auto auto; gap: 7px; }
+    .button {
+      min-height: 39px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 0 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 11.5px; font-weight: 690;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .button:hover { background: var(--surface-3); border-color: var(--muted-2); }
+    .button:disabled { opacity: .55; cursor: wait; }
+    .button.primary { border-color: transparent; background: linear-gradient(135deg, var(--accent), var(--accent-strong)); color: #fff; box-shadow: 0 6px 15px rgba(104,87,222,.2); }
+    .button.primary:hover { filter: brightness(1.07); }
+    .button.subtle { min-width: 39px; padding: 0 10px; }
+    .insert-progress { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); }
+    .insert-progress[hidden] { display: none; }
+    .progress-copy { flex: 1; min-width: 0; color: var(--muted); font-size: 10px; }
+    .progress-copy strong { display: block; color: var(--text); font-size: 10.5px; font-weight: 650; }
+    .progress-track { width: 100%; height: 4px; margin-top: 5px; overflow: hidden; border-radius: 99px; background: var(--surface-3); }
+    .progress-fill { width: 0%; height: 100%; border-radius: inherit; background: var(--accent); transition: width .12s linear; }
+    .stop-button { min-height: 29px; padding: 0 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 10px; font-weight: 650; }
+    .stop-button:hover { border-color: var(--bad); color: var(--bad); }
+    .stop-button:disabled { opacity: .55; cursor: wait; }
+    kbd { border: 1px solid rgba(255,255,255,.22); border-radius: 5px; padding: 1px 4px; color: rgba(255,255,255,.8); font: 9px/1.3 ui-monospace, monospace; }
+    #status { min-height: 17px; margin: -2px 1px 0; color: var(--muted); font-size: 10.5px; overflow-wrap: anywhere; }
+    #status.good { color: var(--good); }
+    #status.error { color: var(--bad); }
+    .settings {
+      border: 1px solid var(--border); border-radius: 11px; background: var(--surface); overflow: hidden;
+    }
+    .settings summary { display: flex; align-items: center; justify-content: space-between; padding: 10px 11px; cursor: pointer; color: var(--text); font-size: 11px; font-weight: 680; list-style: none; }
+    .settings summary::-webkit-details-marker { display: none; }
+    .settings summary::after { content: "⌄"; color: var(--muted); font-size: 15px; transition: transform .16s ease; }
+    .settings[open] summary::after { transform: rotate(180deg); }
+    .settings-body { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 11px; padding: 0 11px 11px; }
+    .speed-setting { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 5px 10px; }
+    .speed-setting label { color: var(--muted); font-size: 10.5px; }
+    .speed-value { color: var(--text); font: 650 10.5px ui-monospace, monospace; }
+    #typingSpeed { grid-column: 1 / -1; width: 100%; margin: 1px 0 0; accent-color: var(--accent); }
+    .speed-hint { grid-column: 1 / -1; color: var(--muted-2); font-size: 9.5px; }
+    .check-setting { grid-column: 1 / -1; }
+    .setting-label { color: var(--muted); font-size: 10.5px; }
+    .check-setting { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10.5px; }
+    input[type="checkbox"] { accent-color: var(--accent); }
+    select {
+      min-height: 29px; padding: 0 24px 0 8px; border: 1px solid var(--border); border-radius: 7px;
+      background: var(--surface-2); color: var(--text); font-size: 10.5px; outline: none;
+    }
+    .footer-note { display: flex; align-items: flex-start; gap: 7px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); font-size: 9.5px; }
+    .footer-note svg { flex: 0 0 auto; margin-top: 1px; color: var(--muted-2); }
+    .footer-note strong { color: var(--text); font-weight: 650; }
+    @media (max-height: 600px) {
+      .app { padding: 11px; gap: 10px; }
+      .intro h1 { font-size: 17px; }
+      .editor-card { min-height: 210px; }
+      .editor-wrap, #text { min-height: 170px; }
+      .footer-note { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5v-15Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 6v14.5A2.5 2.5 0 0 1 7.5 18H19M9 7h6M9 10.5h6M9 14h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Text Inserter</div>
+          <div class="brand-caption">Brave side panel</div>
+        </div>
+      </div>
+      <button class="icon-button" id="themeToggle" type="button" title="Switch theme" aria-label="Switch theme">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.6 8.6 0 1 0 20.2 15.2Z"/></svg>
+      </button>
+    </header>
+
+    <section class="intro">
+      <h1>Your writing space</h1>
+      <p>Keep a draft beside your page. Focus a field on the website, then insert your text when you're ready.</p>
+    </section>
+
+    <section class="editor-card" aria-label="Draft editor">
+      <div class="editor-head">
+        <div class="file-label"><span class="file-dot"></span><span class="file-name">untitled.html</span></div>
+        <div class="saved-state" id="savedState" title="Draft is saved locally">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+          <span>Saved</span>
+        </div>
+      </div>
+      <div class="editor-wrap">
+        <div class="gutter" aria-hidden="true"><span id="lineNumbers">1</span></div>
+        <textarea id="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Start typing or paste your text here…" aria-label="Draft text" wrap="off"></textarea>
+      </div>
+      <div class="editor-foot">
+        <span id="counts">0 lines · 0 words · 0 characters</span>
+        <span class="right-meta" id="caretInfo">Ln 1, Col 1</span>
+      </div>
+    </section>
+
+    <section class="actions" aria-label="Draft actions">
+      <div class="button-row">
+        <button class="button primary" id="insert" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <span>Insert into page</span><kbd>Ctrl ↵</kbd>
+        </button>
+        <button class="button subtle" id="copy" type="button" title="Copy draft" aria-label="Copy draft">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+        <button class="button subtle" id="clear" type="button" title="Clear draft" aria-label="Clear draft">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>
+        </button>
+      </div>
+      <div class="insert-progress" id="insertProgress" hidden>
+        <div class="progress-copy">
+          <strong id="progressTitle">Inserting text…</strong>
+          <div id="progressDetail">0%</div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <button class="stop-button" id="stopInsert" type="button">Stop</button>
+      </div>
+      <div id="status" role="status" aria-live="polite">Ready. Focus a field on the webpage first.</div>
+    </section>
+
+    <details class="settings" id="settings">
+      <summary>Editor preferences</summary>
+      <div class="settings-body">
+        <label class="check-setting" for="autoIndent"><input id="autoIndent" type="checkbox" checked> Auto-indent on Enter</label>
+        <label class="setting-label" for="indentSize">Indent size</label>
+        <select id="indentSize" aria-label="Indent size">
+          <option value="2">2 spaces</option>
+          <option value="4" selected>4 spaces</option>
+          <option value="tab">Tab character</option>
+        </select>
+        <div class="speed-setting">
+          <label for="typingSpeed">Insertion pace</label>
+          <span class="speed-value" id="typingSpeedValue">50 WPM</span>
+          <input id="typingSpeed" type="range" min="20" max="100" step="5" value="50">
+          <span class="speed-hint" id="typingSpeedHint">Steady pace · about 240 ms per character</span>
+        </div>
+      </div>
+    </details>
+
+    <div class="footer-note">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/></svg>
+      <span><strong>Local draft.</strong> Text is saved in this browser. Inserted input is script-generated and may be recognized as automated by a website.</span>
+    </div>
+  </main>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

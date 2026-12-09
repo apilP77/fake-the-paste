@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Human Typer</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <span class="logo">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14161a" stroke-width="2.8" stroke-linecap="round"><path d="M9 4h6M9 20h6M12 4v16"/></svg>
+    </span>
+    <h1>Human Typer</h1>
+    <span class="hint"><kbd>Esc</kbd> stops typing</span>
+  </header>
+
+  <textarea id="text" placeholder="Type or paste the text to be typed…" spellcheck="false"></textarea>
+  <div class="foot">
+    <button id="paste" class="chip" type="button">Paste</button>
+    <button id="clear" class="chip" type="button">Clear</button>
+    <span id="meta" class="meta">0 chars</span>
+  </div>
+
+  <div class="row">
+    <button id="start" class="btn start" type="button">▶ Start typing</button>
+    <button id="stop" class="btn stop" type="button">■ Stop</button>
+  </div>
+  <p id="status" class="status" role="status"></p>
+
+  <section class="panel">
+    <div class="rhythm-wrap">
+      <button id="rhythm" class="rhythm" type="button" aria-label="Preview of typing rhythm. Press to reshuffle."></button>
+      <p class="sub">Typing rhythm preview. Tall bars are fast stretches, short bars are slow ones. Press it to reshuffle.</p>
+    </div>
+
+    <div class="ctl">
+      <label for="delay">Start delay</label><output id="delayVal"></output>
+      <input id="delay" type="range" min="0" max="30" step="1" value="10">
+      <span class="sub">Time to click into the text box you want to fill</span>
+    </div>
+
+    <div class="ctl">
+      <label for="speed">Typing speed</label><output id="speedVal"></output>
+      <input id="speed" type="range" min="1" max="100" value="30">
+    </div>
+
+    <div class="ctl" data-human>
+      <label for="variation">Speed changes</label><output id="variationVal"></output>
+      <input id="variation" type="range" min="0" max="100" value="60">
+      <span class="sub">How much it speeds up and slows down. 0 is steady.</span>
+    </div>
+
+    <div class="ctl" data-human>
+      <label for="mistakes">Mistakes</label><output id="mistakesVal"></output>
+      <input id="mistakes" type="range" min="0" max="10" step="1" value="3">
+      <span class="sub">Share of letters it gets wrong, then notices and fixes</span>
+    </div>
+
+    <div class="tog">
+      <div>
+        <div class="title">Human mode</div>
+        <div class="sub">Random pauses, changing speed and typos</div>
+      </div>
+      <label class="switch"><input id="human" type="checkbox" checked><span></span></label>
+    </div>
+
+    <div class="tog">
+      <div>
+        <div class="title">Code editor mode</div>
+        <div class="sub">Skips auto-closed tags like &lt;/html&gt; and doubled indentation after Enter</div>
+      </div>
+      <label class="switch"><input id="code" type="checkbox" checked><span></span></label>
+    </div>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

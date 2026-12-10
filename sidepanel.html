@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Human Typer</title>
-<link rel="stylesheet" href="popup.css">
+<link rel="stylesheet" href="sidepanel.css">
 </head>
 <body>
   <header>
@@ -14,6 +14,15 @@
     <span class="hint"><kbd>Esc</kbd> stops typing</span>
   </header>
 
+  <div class="live" role="status">
+    <span id="dot" class="dot idle"></span>
+    <div>
+      <div id="liveTitle" class="title">Ready</div>
+      <div id="liveSub" class="sub">Press Start, then click the text box on the page</div>
+    </div>
+    <div id="bar" class="bar"><i id="barFill"></i></div>
+  </div>
+
   <textarea id="text" placeholder="Type or paste the text to be typed…" spellcheck="false"></textarea>
   <div class="foot">
     <button id="paste" class="chip" type="button">Paste</button>
@@ -22,12 +31,20 @@
   </div>
 
   <div class="row">
-    <button id="start" class="btn start" type="button">▶ Start typing</button>
+    <button id="start" class="btn start" type="button">▶ Start</button>
+    <button id="pause" class="btn pause" type="button" disabled>⏸ Pause</button>
     <button id="stop" class="btn stop" type="button">■ Stop</button>
   </div>
-  <p id="status" class="status" role="status"></p>
+  <p id="status" class="status" role="alert"></p>
 
   <section class="panel">
+    <div class="presets">
+      <span class="title">Presets</span>
+      <button class="chip" type="button" data-preset="relaxed">Relaxed</button>
+      <button class="chip" type="button" data-preset="natural">Natural</button>
+      <button class="chip" type="button" data-preset="fast">Fast typist</button>
+    </div>
+
     <div class="rhythm-wrap">
       <button id="rhythm" class="rhythm" type="button" aria-label="Preview of typing rhythm. Press to reshuffle."></button>
       <p class="sub">Typing rhythm preview. Tall bars are fast stretches, short bars are slow ones. Press it to reshuffle.</p>
@@ -52,8 +69,13 @@
 
     <div class="ctl" data-human>
       <label for="mistakes">Mistakes</label><output id="mistakesVal"></output>
-      <input id="mistakes" type="range" min="0" max="10" step="1" value="3">
-      <span class="sub">Share of letters it gets wrong, then notices and fixes</span>
+      <input id="mistakes" type="range" min="0" max="6" step="1" value="3">
+      <span class="sub">Most mistakes allowed inside one window. They land at random moments, and it backspaces after a random delay.</span>
+    </div>
+
+    <div class="ctl" data-human>
+      <label for="windowSec">Mistake window</label><output id="windowSecVal"></output>
+      <input id="windowSec" type="range" min="5" max="60" step="5" value="20">
     </div>
 
     <div class="tog">
@@ -73,6 +95,6 @@
     </div>
   </section>
 
-  <script src="popup.js"></script>
+  <script src="sidepanel.js"></script>
 </body>
 </html>

@@ -1,17 +1,30 @@
 :root{
   --bg:#14161a; --panel:#1b1e24; --line:#2a2f39; --text:#eceef2; --muted:#8d94a3;
-  --accent:#7b8cff; --accent-d:#5666e6; --red:#e0707a; --ok:#5fcf94;
+  --accent:#7b8cff; --accent-d:#5666e6; --red:#e0707a; --ok:#5fcf94; --amber:#e5b55a;
 }
 *{box-sizing:border-box}
-body{margin:0;width:390px;padding:14px;background:var(--bg);color:var(--text);
+html{background:var(--bg)}
+body{margin:0;padding:14px;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);
   font:13px/1.4 "Segoe UI",system-ui,sans-serif}
 header{display:flex;align-items:center;gap:9px;margin-bottom:12px}
 .logo{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--accent)}
 h1{font-size:16px;margin:0;font-weight:650;letter-spacing:-.01em}
 .hint{margin-left:auto;color:var(--muted);font-size:12px}
 kbd{font:inherit;font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--text)}
+.title{font-weight:600}
+.sub{color:var(--muted);font-size:12px}
 
-textarea{display:block;width:100%;height:124px;resize:vertical;background:var(--panel);color:var(--text);
+.live{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 10px;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:10px}
+.live .sub{font-variant-numeric:tabular-nums}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.dot.idle{background:#4a4f5c}.dot.wait{background:var(--amber)}.dot.ok{background:var(--ok)}.dot.bad{background:var(--red)}
+.dot.go{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.bar{grid-column:1/-1;display:none;margin-top:8px;height:5px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+
+textarea{display:block;flex:1;min-height:150px;width:100%;resize:none;background:var(--panel);color:var(--text);
   border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.45 ui-monospace,Consolas,Menlo,monospace}
 textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .foot{display:flex;align-items:center;gap:6px;margin:8px 0 12px}
@@ -20,21 +33,22 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .meta{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 
 .row{display:flex;gap:8px}
-.btn{padding:11px;border-radius:9px;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+.btn{padding:11px 8px;border-radius:9px;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .start{flex:2;border:0;background:var(--accent);color:#10131c}
 .start:hover{background:#93a0ff}
+.pause{flex:1.3;background:transparent;color:var(--text);border:1px solid var(--line)}
+.pause:hover:not(:disabled){background:var(--panel)}
 .stop{flex:1;background:transparent;color:var(--red);border:1px solid #5a3338}
 .stop:hover{background:#2a1a1d}
+.btn:disabled{opacity:.4;cursor:default}
 .btn:focus-visible,.chip:focus-visible,.rhythm:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.status{min-height:18px;margin:6px 0 4px;text-align:center;color:var(--ok);font-size:12px}
-.status.err{color:var(--red)}
+.status{min-height:18px;margin:6px 0 4px;text-align:center;color:var(--red);font-size:12px}
 
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 14px}
-.sub{color:var(--muted);font-size:12px}
-.title{font-weight:600}
-
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-top:4px}
+.presets{display:flex;align-items:center;gap:6px;padding:12px 0 2px}
+.presets .title{margin-right:auto}
 .rhythm-wrap{padding:12px 0 10px}
-.rhythm{display:flex;align-items:flex-end;gap:2px;width:100%;height:38px;padding:0;background:none;border:0;cursor:pointer}
+.rhythm{display:flex;align-items:flex-end;gap:2px;width:100%;height:44px;padding:0;background:none;border:0;cursor:pointer}
 .rhythm i{flex:1;background:var(--accent);border-radius:1px;min-height:3px;transition:height .25s}
 .rhythm.off i{background:#4a4f5c}
 .rhythm-wrap .sub{margin:6px 0 0}
@@ -54,4 +68,4 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .switch input:checked + span::after{transform:translateX(19px)}
 .switch input:focus-visible + span{outline:2px solid #fff;outline-offset:2px}
 
-@media (prefers-reduced-motion:reduce){.switch span,.switch span::after,.rhythm i{transition:none}}
+@media (prefers-reduced-motion:reduce){.switch span,.switch span::after,.rhythm i,.bar i,.dot.go{transition:none;animation:none}}

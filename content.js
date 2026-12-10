@@ -7,6 +7,7 @@
   let running = false;
   let typingSeen = false; // top frame: did some frame start typing?
   let overlay = null, ov = null, lastToast = 0;
+  let paused = false, slips = 0;
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -47,7 +48,7 @@
       ov.x.addEventListener("click", () => { stopLocal(); relay({ type: "HT_STOPALL" }); });
     }
     const [title, ...rest] = text.split("\n");
-    const state = /^(Stopped|No text)/.test(title) ? "bad" : /^Done/.test(title) ? "ok" : /^Typing in/.test(title) ? "wait" : "go";
+    const state = /^(Stopped|No text)/.test(title) ? "bad" : /^Done/.test(title) ? "ok" : /^(Typing in|Paused)/.test(title) ? "wait" : "go";
     ov.d.className = "d " + state;
     ov.x.style.display = (state === "bad" || state === "ok") ? "none" : "";
     ov.t.textContent = title;
@@ -58,17 +59,18 @@
     if (!overlay.isConnected) document.documentElement.appendChild(overlay);
   }
   function toast(text, progress, typing) {
+    relay({ type: "HT_STATUS", text, progress }); // mirrors the status into the side panel
     if (IS_TOP) { if (typing) typingSeen = true; renderToast(text, progress); }
     else relay({ type: "HT_TOAST", text, progress, typing });
   }
   function hideLater(ms) { setTimeout(() => toast(""), ms); }
-  function progressToast(i, total, t0) {
+  function progressToast(i, total, clock) {
     const now = performance.now();
     if (now - lastToast < 120 && i < total) return; // don't spam the overlay
     lastToast = now;
-    const mins = (now - t0) / 60000;
+    const mins = (now - clock.t0) / 60000;
     const wpm = mins > 0.01 ? Math.round(i / 5 / mins) : 0;
-    toast(`Typing…\n${Math.round(i / total * 100)}%, ${wpm || "–"} WPM, ${i} of ${total} chars`, i / total, true);
+    toast(`Typing…\n${Math.round(i / total * 100)}%, ${wpm || "–"} WPM, ${i} of ${total} chars${slips ? ", " + slips + " fixed" : ""}`, i / total, true);
   }
 
   /* ---------- finding the field ---------- */
@@ -194,7 +196,7 @@
   // how many Backspaces fix it, and where the normal typing resumes.
   function planMistake(text, i, inCode) {
     const cp = text[i], nx = text[i + 1] || "", prev = text[i - 1] || "";
-    const tailFrom = from => Math.random() < 0.4 ? SAFE.exec(text.slice(from, from + Math.floor(rand(1, 4))))[0] : "";
+    const tailFrom = from => Math.random() < 0.4 ? SAFE.exec(text.slice(from, from + Math.floor(rand(1, 6))))[0] : "";
     if (inCode) { // editors react to stray keys: only a quick wrong neighbour key inside a word
       const w = /\w/.test(prev) ? wrongKey(cp) : null;
       return w ? { typed: w, tail: "", back: 1, next: i } : null;
@@ -205,22 +207,25 @@
       const tail = tailFrom(i + 2); return { typed: nx + cp, tail, back: 2 + tail.length, next: i };
     }
     if (r < 0.88) return { typed: cp + cp, tail: "", back: 1, next: i + 1 };      // doubled letter
-    const tail = SAFE.exec(text.slice(i + 1, i + 1 + Math.floor(rand(1, 4))))[0]; // skipped letter, noticed later
+    const tail = SAFE.exec(text.slice(i + 1, i + 1 + Math.floor(rand(1, 5))))[0]; // skipped letter, noticed later
     return tail ? { typed: "", tail, back: tail.length, next: i } : null;
   }
 
   /* ---------- run ---------- */
-  function stopLocal() { token++; running = false; toast("Stopped\nTyping cancelled", undefined, true); hideLater(1200); }
+  function stopLocal() { token++; running = false; paused = false; toast("Stopped\nTyping cancelled", undefined, true); hideLater(1200); }
 
-  async function run({ text: raw, delay = 10, speed = 30, human = true, code = true, mistakes = 3, variation = 60 }) {
+  async function run({ text: raw, delay = 10, speed = 30, human = true, code = true, mistakes = 3, windowSec = 20, variation = 60 }) {
     const myToken = ++token;
     running = true;
     const text = raw.replace(/\r\n?/g, "\n");
-    typingSeen = false;
+    typingSeen = false; paused = false; slips = 0;
 
     for (let s = delay; s > 0; s--) {
       if (myToken !== token) return;
-      if (IS_TOP) renderToast(`Typing in ${s} s\nClick the text box you want to fill.`, (delay - s) / delay);
+      if (IS_TOP) {
+        const t = `Typing in ${s} s\nClick the text box you want to fill.`, p = (delay - s) / delay;
+        renderToast(t, p); relay({ type: "HT_STATUS", text: t, progress: p });
+      }
       await sleep(1000);
     }
     if (myToken !== token) return;
@@ -229,7 +234,7 @@
     if (!typable(target)) {
       if (IS_TOP) {
         await sleep(700); // an iframe that has focus gets a moment to announce itself
-        if (!typingSeen && myToken === token) { renderToast("No text box selected\nClick one, then press Start again."); hideLater(3500); }
+        if (!typingSeen && myToken === token) { toast("No text box selected\nClick one, then press Start again."); hideLater(3500); }
       }
       if (myToken === token) running = false;
       return;
@@ -237,7 +242,19 @@
 
     target.focus();
     const base = Math.max(2, 400 * Math.pow(0.5, speed / 12)); // ms per character
-    const v = variation / 100, typoRate = mistakes / 100;
+    const v = variation / 100, winMs = windowSec * 1000;
+    // Mistakes land at random moments, but never more than `mistakes` inside any `windowSec` window.
+    const slipTimes = [];
+    let nextSlipAt = performance.now() + rand(0.05, 0.35) * winMs;
+    const canSlip = () => {
+      const n = performance.now();
+      while (slipTimes.length && n - slipTimes[0] > winMs) slipTimes.shift();
+      return mistakes > 0 && n >= nextSlipAt && slipTimes.length < mistakes;
+    };
+    const markSlip = () => {
+      const n = performance.now(); slipTimes.push(n); slips++;
+      nextSlipAt = n + (winMs / mistakes) * rand(0.4, 2.2) * (code ? 2 : 1);
+    };
     const pending = []; // closers the editor auto-inserted after the caret: "</html>", ")", "}"
     const rhythm = { mult: 1, goal: 1, left: 0 };
     // Speed drifts: fast bursts, slow patches, normal stretches; eased so it never jumps.
@@ -256,17 +273,24 @@
       for (const c of m.typed) { typeChar(target, c); await sleep(base * rand(0.6, 1.2)); }
       if (m.tail) {
         for (const c of m.tail) { if (myToken !== token) return; typeChar(target, c); await sleep(base * rand(0.5, 1.1)); }
-        await sleep(rand(250, 700));  // ...then it dawns on you
-      } else await sleep(rand(130, 420));
-      for (let k = 0; k < m.back && myToken === token; k++) { backspace(target); await sleep(rand(45, 110)); }
+        await sleep(rand(200, 900));  // ...then it dawns on you
+      } else await sleep(rand(120, 600));
+      for (let k = 0; k < m.back && myToken === token; k++) { backspace(target); await sleep(rand(40, 140)); }
       await sleep(rand(70, 220));
     }
 
     let i = 0;
-    const t0 = performance.now();
+    const clock = { t0: performance.now() };
     toast("Typing…\nStarting", 0, true);
 
     while (i < text.length && myToken === token) {
+      if (paused) {
+        const p0 = performance.now();
+        toast(`Paused\nPress Resume to carry on from ${i} of ${text.length}`, i / text.length, true);
+        while (paused && myToken === token) await sleep(150);
+        if (myToken !== token) break;
+        const dur = performance.now() - p0; clock.t0 += dur; nextSlipAt += dur;
+      }
       // follow focus if the page swapped the element or you clicked another box
       const now = deepActive();
       if (now !== target) {
@@ -287,7 +311,7 @@
             moveForward(target, (after.length - trimmed.length) + closer.length);
             i += ws.length + closer.length;
             pending.pop();
-            progressToast(i, text.length, t0);
+            progressToast(i, text.length, clock);
             await sleep(base);
             continue;
           }
@@ -298,9 +322,9 @@
       const prev = text[i - 1] || "";
 
       // Human slip: wrong key / swapped / doubled / skipped letter, then Backspace and retype
-      if (human && typoRate > 0 && cp.length === 1 && /[a-z]/i.test(cp) && Math.random() < typoRate * (code ? 0.4 : 1)) {
+      if (human && cp.length === 1 && /[a-z]/i.test(cp) && canSlip()) {
         const m = planMistake(text, i, code);
-        if (m) { await slip(m); if (myToken !== token) break; i = m.next; continue; }
+        if (m) { markSlip(); await slip(m); if (myToken !== token) break; i = m.next; continue; }
       }
 
       i += cp.length;
@@ -336,14 +360,14 @@
         }
       }
 
-      progressToast(i, text.length, t0);
+      progressToast(i, text.length, clock);
       await sleep(wait);
     }
 
     if (myToken === token) {
       running = false;
       const done = i >= text.length;
-      toast(done ? `Done\n${text.length} characters typed` : `Stopped\nTyped ${i} of ${text.length}`, done ? 1 : undefined, true);
+      toast(done ? `Done\n${text.length} characters typed${slips ? `, ${slips} typo${slips > 1 ? "s" : ""} fixed` : ""}` : `Stopped\nTyped ${i} of ${text.length}`, done ? 1 : undefined, true);
       hideLater(done ? 2500 : 1500);
     }
   }
@@ -354,7 +378,8 @@
 
   chrome.runtime.onMessage.addListener(msg => {
     if (msg.type === "HT_START") run(msg);
-    else if (msg.type === "HT_STOP") { token++; running = false; if (IS_TOP) { renderToast("Stopped\nTyping cancelled"); hideLater(1200); } }
+    else if (msg.type === "HT_STOP") { token++; running = false; paused = false; if (IS_TOP) { toast("Stopped\nTyping cancelled"); hideLater(1200); } }
+    else if (msg.type === "HT_PAUSE") { if (running) paused = !paused; }
     else if (msg.type === "HT_RENDER" && IS_TOP) { if (msg.typing) typingSeen = true; renderToast(msg.text, msg.progress); }
   });
 })();
